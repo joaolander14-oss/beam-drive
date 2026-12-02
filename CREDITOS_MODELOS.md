@@ -1,6 +1,6 @@
 # Créditos dos modelos 3D de carros
 
-Os modelos ficam em `models/` (convertidos no Blender por `tools/convert_car.py`: rodas removidas, escala pela distância entre-eixos real, menos triângulos, texturas de até 1024 px).
+Os modelos ficam em `models/` (convertidos no Blender por `tools/convert_car.py`: rodas removidas, escala real, ~25 mil triângulos, texturas de 512 px e compressão Draco = ~1 MB por carro).
 
 | Arquivo | Modelo | Autor / fonte | Licença |
 |---|---|---|---|

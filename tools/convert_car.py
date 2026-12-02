@@ -6,14 +6,14 @@ O que faz:
   * remove as rodas do modelo (o jogo coloca as rodas físicas: pneus, aros e freios configuráveis);
   * gira o carro para a frente apontar para +X, centraliza entre os eixos e põe o chão em y=0;
   * escala para a distância entre-eixos real (--wheelbase, em metros);
-  * reduz o número de triângulos (--tris), diminui as texturas para 1024 px e exporta um .glb leve;
+  * reduz o número de triângulos (--tris, padrão 25000), diminui as texturas (--maxtex, padrão 512 px, JPEG --quality 72) e exporta um .glb com compressão Draco (~1 MB);
   * grava SAIDA.json com eixos, raio das rodas, bitola e dimensões, que o jogo usa para alinhar as rodas.
 """
 import bpy, sys, json, math, re, mathutils
 
 argv = sys.argv[sys.argv.index('--') + 1:]
 src, out = argv[0], argv[1]
-opt = {'wheelbase': 2.6, 'front': '+Y', 'tris': 70000, 'wheels': 'wheel', 'wheelmat': '', 'length': 0.0}
+opt = {'wheelbase': 2.6, 'front': '+Y', 'tris': 25000, 'wheels': 'wheel', 'wheelmat': '', 'length': 0.0, 'maxtex': 512, 'quality': 72}
 i = 2
 while i < len(argv):
     k = argv[i].lstrip('-')
@@ -95,13 +95,13 @@ if ratio < 0.98:
 for im in bpy.data.images:
     try:
         w, h = im.size
-        if max(w, h) > 1024:
-            k = 1024 / max(w, h); im.scale(max(1, int(w * k)), max(1, int(h * k)))
+        if max(w, h) > opt['maxtex']:
+            k = opt['maxtex'] / max(w, h); im.scale(max(1, int(w * k)), max(1, int(h * k)))
     except Exception as e:
         pass
 
 bpy.ops.object.select_all(action='SELECT')
-bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_apply=True, export_image_format='JPEG', export_jpeg_quality=82, export_yup=True)
+bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_apply=True, export_image_format='JPEG', export_jpeg_quality=opt['quality'], export_yup=True, export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=7, export_draco_position_quantization=12, export_draco_normal_quantization=8, export_draco_texcoord_quantization=11)
 info = {
     'wheelbase': (xf - xr) * s, 'xf': (xf - xr) * s / 2, 'xr': -(xf - xr) * s / 2, 'wheelRadius': radius * s, 'track': track * s,
     'length': mx[0] - mn[0], 'width': mx[1] - mn[1], 'height': mx[2], 'xmin': mn[0], 'xmax': mx[0], 'trisBefore': total, 'ratio': ratio,

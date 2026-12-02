@@ -5,6 +5,7 @@
 // ============================================================
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { CarModel } from './carmodel.js';
 import { CARS, ENGINES } from './data.js';
 
@@ -26,6 +27,7 @@ if (CARS.kombi && !CARS.milktruck) CARS.milktruck = { ...CARS.kombi, name: 'Cami
 // Só o modelo do carro em uso fica na memória: ao trocar de carro, o modelo antigo é descartado (após alguns segundos, para
 // não recarregar à toa se você voltar logo), e nada é baixado antes de o carro ser escolhido.
 const loader = new GLTFLoader(), cache = new Map();
+loader.setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/libs/draco/gltf/'));   // modelos comprimidos (~1 MB cada)
 function loadGlb(key) {
   let e = cache.get(key);
   if (!e) {
