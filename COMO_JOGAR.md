@@ -117,3 +117,6 @@ O jogo pré-carrega, uma de cada vez, as regiões à frente na direção da viag
 
 ## Voltar para o jogo (aba/janela)
 Ao voltar para a aba ou janela, o jogo reinicia o relógio, solta teclas que ficaram "presas", recompõe a tela/HUD e recupera o WebGL caso o navegador o tenha perdido; erros isolados não derrubam mais o HUD nem o controle, e uma janela minimizada (tamanho 0) não zera a tela.
+
+## Modelos 3D reais de carros
+Alguns carros usam modelos 3D reais convertidos no Blender: **Ferrari 458 Italia**, **Carro Conceito** (supercarro) e **Caminhão de Leite 1950**. A carroceria, as luzes (faróis, freio, setas) e a pintura (a cor da garagem recolore o modelo) vêm do modelo; as rodas, pneus e aros continuam sendo os configuráveis do jogo, e as batidas amassam a malha do próprio modelo. Créditos e como adicionar mais modelos em `CREDITOS_MODELOS.md`.

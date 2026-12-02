@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import './cars2.js';
 import './bikes.js';
 import { BikeModel } from './bikemodel.js';
+import { makeCarModel } from './glbcar.js';
 import './catalog.js';
 import { CARS, ENGINES, TIMES, MAPS, SUSP_PRESETS, SURF, clamp, lerp, sstep } from './data.js';
 import { defaultCfg, buildSpec } from './spec.js';
@@ -211,7 +212,7 @@ App.rebuildCar = function (keepPose = true, quick = false) {
   const dmg = v.spec ? JSON.parse(JSON.stringify(v.dmg)) : null;
   v.setSpec(spec); v.trans = cfg.trans;
   if (App.model) { App.scene.remove(App.model.root); App.model.dispose(); }
-  App.model = spec.car.bike ? new BikeModel(spec, cfg) : new CarModel(spec, cfg); scene.add(App.model.root);
+  App.model = makeCarModel(spec, cfg, BikeModel, CarModel); scene.add(App.model.root);
   v.noReverse = !!spec.car.bike;
   if (keep) {
     const yaw = Math.atan2(-new THREE.Vector3(1, 0, 0).applyQuaternion(keep.q).z, new THREE.Vector3(1, 0, 0).applyQuaternion(keep.q).x);
@@ -779,7 +780,7 @@ addEventListener('resize', onResize);
   // carro provisório (mundo ainda não existe)
   App.spec = buildSpec(App.cfg); App.veh.world = { heightAt: () => 0, normalAt: (x, z, o) => o.set(0, 1, 0), surfAt: () => 0, queryStatic: (x, z, r, o) => { o.length = 0; return o; }, clampBounds() { }, wet: 0 };
   App.veh.setSpec(App.spec);
-  App.model = App.spec.car.bike ? new BikeModel(App.spec, App.cfg) : new CarModel(App.spec, App.cfg); scene.add(App.model.root);
+  App.model = makeCarModel(App.spec, App.cfg, BikeModel, CarModel); scene.add(App.model.root);
   await App.loadMap('campo');
   App.rebuildCar(false);
   App.setTime('dia');
