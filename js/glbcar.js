@@ -21,19 +21,35 @@ if (CARS.f458) CARS.f458.glb = 'ferrari458';
 if (CARS.mclaren720 && !CARS.concept) CARS.concept = { ...CARS.mclaren720, name: 'Carro Conceito (supercarro)', sub: 'Conceito · 720 cv · modelo 3D CC0', cls: 'Conceito', brand: 'Conceito', glb: 'concept', color: '#b8202a' };
 if (CARS.kombi && !CARS.milktruck) CARS.milktruck = { ...CARS.kombi, name: 'Caminhão de Leite 1950 (Cesium)', sub: 'Clássico · utilitário · modelo 3D CC BY', cls: 'Clássico', brand: 'Cesium', glb: 'milktruck', color: '#e8e8e8', L: 5.0, W: 2.0, H: 2.4, WB: 2.9, mass: 2200 };
 
+// Só o modelo do carro em uso fica na memória: ao trocar de carro, o modelo antigo é descartado (após alguns segundos, para
+// não recarregar à toa se você voltar logo), e nada é baixado antes de o carro ser escolhido.
 const loader = new GLTFLoader(), cache = new Map();
 function loadGlb(key) {
-  if (cache.has(key)) return cache.get(key);
-  const def = GLB[key];
-  const p = Promise.all([loader.loadAsync(def.file), fetch(def.file.replace(/\.glb$/, '.json')).then(r => r.json())]).then(([g, info]) => ({ scene: g.scene, info }));
-  cache.set(key, p); p.catch(() => cache.delete(key)); return p;
+  let e = cache.get(key);
+  if (!e) {
+    const def = GLB[key];
+    e = { refs: 0, timer: 0, p: Promise.all([loader.loadAsync(def.file), fetch(def.file.replace(/\.glb$/, '.json')).then(r => r.json())]).then(([g, info]) => ({ scene: g.scene, info })) };
+    e.p.catch(() => cache.delete(key)); cache.set(key, e);
+  }
+  e.refs++; clearTimeout(e.timer);
+  return e.p;
+}
+function releaseGlb(key) {
+  const e = cache.get(key); if (!e) return;
+  if (--e.refs > 0) return;
+  e.timer = setTimeout(() => {
+    if (e.refs > 0 || cache.get(key) !== e) return;
+    cache.delete(key);
+    e.p.then(({ scene }) => scene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) { for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose(); m.dispose(); } } })).catch(() => {});
+  }, 20000);
 }
 
 export class GlbCarModel extends CarModel {
   constructor(spec, cfg) {
     super(spec, cfg);
     this.glb = null; this.dentSets = [];
-    loadGlb(spec.car.glb).then(d => this.attach(d)).catch(e => console.warn('modelo 3D indisponível, usando carroceria padrão:', e.message || e));
+    this._key = spec.car.glb;
+    loadGlb(this._key).then(d => this.attach(d)).catch(e => console.warn('modelo 3D indisponível, usando carroceria padrão:', e.message || e));
   }
 
   attach({ scene, info }) {
@@ -119,7 +135,7 @@ export class GlbCarModel extends CarModel {
     for (const o of this.dentSets) { const st = o.userData.dent; st.geo.attributes.position.array.set(st.rest); st.geo.attributes.position.needsUpdate = true; st.geo.computeVertexNormals(); st.geo.computeBoundingSphere(); }
   }
 
-  dispose() { this._disposed = true; if (this.glb) this.root.remove(this.glb); super.dispose(); for (const o of this.dentSets) o.userData.dent.geo.dispose(); }   // a malha base é compartilhada (cache): só descarta as cópias amassáveis
+  dispose() { if (!this._disposed) releaseGlb(this._key); this._disposed = true; if (this.glb) this.root.remove(this.glb); super.dispose(); for (const o of this.dentSets) o.userData.dent.geo.dispose(); }   // a malha base é compartilhada (cache): só descarta as cópias amassáveis
 }
 
 // escolhe o modelo certo para o carro
