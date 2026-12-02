@@ -12,12 +12,14 @@ import { CARS, ENGINES } from './data.js';
 export const GLB = {
   ferrari458: { file: 'models/ferrari458.glb', paint: /^body_color$/i, credit: 'Ferrari 458 Italia — vicenzo81 (CC BY 4.0), via three.js' },
   concept: { file: 'models/concept.glb', paint: /^paint/i, credit: 'Free Concept Car — Unity Fan (CC0), via Khronos glTF-Sample-Assets' },
+  porsche930: { file: 'models/porsche930.glb', paint: /^paint$/i, credit: 'FREE 1975 Porsche 911 (930) Turbo — Lionsharp Studios (CC BY 4.0), Sketchfab' },
   milktruck: { file: 'models/milktruck.glb', paint: /^truck$/i, credit: 'Cesium Milk Truck — Cesium (CC BY 4.0), via Khronos glTF-Sample-Assets' },
 };
 const LIGHT = { tail: /taillight_glass|brakelight|^lights_red/i, head: /projector_glass|^headlight/i, sig: /turn_signal|signallight/i };
 
 // carros que usam os modelos acima (além dos que já existem no jogo)
 if (CARS.f458) CARS.f458.glb = 'ferrari458';
+if (CARS.p930) CARS.p930.glb = 'porsche930';
 if (CARS.mclaren720 && !CARS.concept) CARS.concept = { ...CARS.mclaren720, name: 'Carro Conceito (supercarro)', sub: 'Conceito · 720 cv · modelo 3D CC0', cls: 'Conceito', brand: 'Conceito', glb: 'concept', color: '#b8202a' };
 if (CARS.kombi && !CARS.milktruck) CARS.milktruck = { ...CARS.kombi, name: 'Caminhão de Leite 1950 (Cesium)', sub: 'Clássico · utilitário · modelo 3D CC BY', cls: 'Clássico', brand: 'Cesium', glb: 'milktruck', color: '#e8e8e8', L: 5.0, W: 2.0, H: 2.4, WB: 2.9, mass: 2200 };
 
